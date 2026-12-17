@@ -27,6 +27,7 @@
       about_site_nav: '关于本站',
       back_home: '返回首页',
       back_top: '回到顶部',
+      footer_design_by: '· 设计者',
       results_status: '已显示 {count} 个站点',
       no_results_title: '未找到匹配的站点',
       no_results_desc: '没有找到与 “{keyword}” 相关的导航，请尝试更换关键词或清空搜索。',
@@ -64,6 +65,7 @@
       about_site_nav: 'About',
       back_home: 'Back to home',
       back_top: 'Back to top',
+      footer_design_by: '· designed by',
       results_status: 'Showing {count} sites',
       no_results_title: 'No matching sites found',
       no_results_desc: 'No sites match "{keyword}". Try another keyword or clear the search.',
@@ -91,6 +93,7 @@
   }
 
   let currentLang = detectInitialLang();
+  document.documentElement.lang = currentLang === 'zh' ? 'zh-CN' : 'en';
 
   function t(key, vars) {
     const dict = locales[currentLang] || locales.zh;
@@ -136,6 +139,7 @@
   function setLang(lang) {
     if (lang !== 'zh' && lang !== 'en') return;
     currentLang = lang;
+    document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch (_) {}

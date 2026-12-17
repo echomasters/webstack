@@ -53,7 +53,9 @@
     const toggleBtn = document.getElementById('theme-toggle');
     if (!meta || !toggleBtn) return;
 
-    const systemQuery = window.matchMedia('(prefers-color-scheme: dark)');
+    const systemQuery = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(prefers-color-scheme: dark)')
+      : { matches: false };
 
     function getRenderedScheme() {
       if (meta.content === 'dark') return 'dark';
@@ -416,7 +418,12 @@
 
     const scroller = drawer.querySelector('.Drawer-scroller');
     const sheet = drawer.querySelector('.Drawer-sheet');
-    const mobileQuery = window.matchMedia('(max-width: 899px)');
+    const mobileQuery = typeof window.matchMedia === 'function'
+      ? window.matchMedia('(max-width: 899px)')
+      : { matches: window.innerWidth < 900, addEventListener() {} };
+    const popoverSupported = typeof HTMLElement !== 'undefined' &&
+      typeof HTMLElement.prototype.showPopover === 'function' &&
+      'popover' in document.createElement('div');
 
     // Desktop sidebar collapse persistence
     function applyDesktopCollapse(collapsed) {
@@ -449,15 +456,18 @@
     // Mobile drawer mode using popover="manual" + role="dialog" + inert
     function syncDrawerMode() {
       if (mobileQuery.matches) {
-        drawer.setAttribute('popover', 'manual');
+        if (popoverSupported) drawer.setAttribute('popover', 'manual');
         drawer.setAttribute('role', 'dialog');
       } else {
         if (drawer.hasAttribute('aria-modal')) {
           try {
+            if (popoverSupported) {
             drawer.hidePopover();
+            }
           } catch (_) {}
           workspace.inert = false;
           drawer.removeAttribute('aria-modal');
+          drawer.classList.remove('is-drawer-open');
           openBtn?.setAttribute('aria-expanded', 'false');
         }
         drawer.removeAttribute('popover');
@@ -472,9 +482,11 @@
 
     async function openDrawer() {
       if (!mobileQuery.matches) return;
-      drawer.showPopover();
+      if (popoverSupported) drawer.showPopover();
+      else drawer.classList.add('is-drawer-open');
       workspace.inert = true;
       drawer.setAttribute('aria-modal', 'true');
+      closeBtn.focus();
 
       if (!CSS.supports('scroll-initial-target', 'nearest')) {
         scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'instant' });
@@ -485,6 +497,10 @@
 
     function closeDrawer() {
       if (!drawer.hasAttribute('aria-modal')) return;
+      if (!scroller.offsetWidth) {
+        onDrawerClosed();
+        return;
+      }
       scroller.scrollTo({ left: scroller.offsetWidth, behavior: 'auto' });
     }
 
@@ -495,10 +511,13 @@
     function onDrawerClosed() {
       if (!drawer.hasAttribute('aria-modal')) return;
       try {
+        if (popoverSupported) {
         drawer.hidePopover();
+        }
       } catch (_) {}
       workspace.inert = false;
       drawer.removeAttribute('aria-modal');
+      drawer.classList.remove('is-drawer-open');
       openBtn.setAttribute('aria-expanded', 'false');
       openBtn.focus();
     }
@@ -542,7 +561,18 @@
 
     document.addEventListener('keydown', (event) => {
       if (event.key === 'Escape' && drawer.hasAttribute('aria-modal')) {
+        event.preventDefault();
         closeDrawer();
+      } else if (event.key === 'Tab' && drawer.hasAttribute('aria-modal')) {
+        const focusable = Array.from(drawer.querySelectorAll('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'));
+        if (!focusable.length) { event.preventDefault(); closeBtn.focus(); return; }
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !drawer.contains(document.activeElement))) {
+          event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !drawer.contains(document.activeElement))) {
+          event.preventDefault(); first.focus();
+        }
       }
     });
   }

@@ -522,6 +522,23 @@ button {
   }
 }
 
+@media (max-width: 899px) {
+  .Drawer:not([popover]) { display: none; }
+  .Drawer.is-drawer-open:not([popover]) {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+  }
+  .Drawer.is-drawer-open:not([popover])::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: rgb(0 0 0 / 48%);
+    z-index: -1;
+  }
+}
+
 /* ==========================================================================
    Workspace Column & Topbar
    ========================================================================== */
@@ -783,7 +800,7 @@ button {
 /* Responsive CSS Grid (auto-fill preserves clean track geometry) */
 .cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr));
   gap: 12px;
 }
 

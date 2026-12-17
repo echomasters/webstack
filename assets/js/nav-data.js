@@ -242,7 +242,7 @@ window.NAV_DATA = [
   {
     id: 'inspiration',
     icon: 'compass',
-    name: { zh: '界面灵感', en: 'Developer & Infra' },
+    name: { zh: '开发与基础设施', en: 'Developer & Infrastructure' },
     items: [
       {
         title: 'Cloudflare',
